@@ -1,0 +1,27 @@
+LOCKBOX FORK - APK AUTONOMO PARA TESTES ANDROID
+
+Nome no celular: Lockbox Fork
+Identificador: com.thiag07.lockboxfork.mobile
+
+Este aplicativo e separado do Lockbox original. Pode instalar os dois juntos.
+Nao desinstale o original. O fork comeca vazio, pede sua propria senha mestra
+e guarda banco, preferencias e senha no seu proprio espaco de aplicativo.
+Nao copia nem importa automaticamente os cofres do outro Lockbox.
+
+O APK inclui o JavaScript e funciona sem Metro, Expo Go ou computador ligado.
+Inclui arm64-v8a para o Pixel 8 e x86_64 para o emulador Windows usado no teste.
+
+1. Copie o arquivo Lockbox-Fork-*-android-teste.apk para o Pixel 8.
+2. Abra o APK no gerenciador de arquivos. Se o Android pedir, autorize esse
+   gerenciador a instalar aplicativos. Conclua a instalacao do Lockbox Fork.
+3. Abra Lockbox Fork e crie uma senha mestra para esse perfil independente.
+4. Teste primeiro com um cofre ficticio: criar, aguardar, ler e rebloquear.
+   Confira tambem idiomas, tema e notificacoes. Apague somente seus testes.
+
+Este e um APK de teste, assinado com a chave de desenvolvimento do template
+Expo. Nao e uma publicacao na Play Store nem uma release de producao.
+Atualizacoes deste fork precisam manter o mesmo ID e certificado de assinatura.
+
+Importacao e exportacao nao aparecem na interface. O aplicativo original e
+seus dados continuam separados. Copias do mesmo fork usam o perfil do fork.
+Quem controla codigo e arquivos pode mudar essa separacao; ela nao e irreversivel.

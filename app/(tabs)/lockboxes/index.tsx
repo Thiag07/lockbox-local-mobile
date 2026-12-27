@@ -51,7 +51,7 @@ export default function LockboxListScreen() {
       <View className="px-4 pt-3 pb-2">
         <View className="flex-row items-center justify-between mb-3">
           <Text className="text-2xl font-bold text-gray-900 dark:text-white">
-            Lockbox Local
+            Lockbox Fork
           </Text>
           <View className="flex-row items-center gap-1">
             <TouchableOpacity

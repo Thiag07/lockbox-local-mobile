@@ -1,4 +1,4 @@
-name: Android development build
+name: Android standalone test build
 
 on:
   workflow_dispatch:
@@ -36,11 +36,17 @@ jobs:
         run: npx expo export --platform android --max-workers 2 --output-dir .expo/ci-bundle
       - name: Generate Android project
         run: npx expo prebuild --platform android --no-install
-      - name: Build debug APK
+      - name: Check APK packaging script
+        run: python3 -c "import ast, pathlib; ast.parse(pathlib.Path('scripts/package-android-test.py').read_text())"
+      - name: Build standalone test APK
         working-directory: android
-        run: ./gradlew :app:assembleDebug --no-daemon
+        env:
+          NODE_ENV: production
+        run: ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a,x86_64 --no-daemon
+      - name: Verify and package standalone APK
+        run: python3 scripts/package-android-test.py
       - uses: actions/upload-artifact@v4
         with:
-          name: lockbox-android-debug
-          path: android/app/build/outputs/apk/debug/*.apk
+          name: lockbox-fork-android-test
+          path: artifacts/*
           if-no-files-found: error

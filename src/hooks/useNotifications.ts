@@ -135,7 +135,7 @@ export function useNotifications(lockboxes: Lockbox[]) {
 
       Notifications.scheduleNotificationAsync({
         content: {
-          title: 'Lockbox Local',
+          title: 'Lockbox Fork',
           body: `Your lockbox "${lockboxName}" is now unlocked.`,
           sound: soundEnabled ? 'default' : false,
         },

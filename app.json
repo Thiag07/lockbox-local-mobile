@@ -1,12 +1,12 @@
 {
   "expo": {
-    "name": "Lockbox Local",
-    "slug": "lockbox-local",
+    "name": "Lockbox Fork",
+    "slug": "lockbox-fork-mobile",
     "version": "1.5.7",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
-    "scheme": "lockbox-local",
+    "scheme": "lockbox-fork-mobile",
     "newArchEnabled": true,
     "splash": {
       "image": "./assets/splash-icon.png",
@@ -27,7 +27,7 @@
         "backgroundColor": "#1a1a2e"
       },
       "edgeToEdgeEnabled": true,
-      "package": "com.bleriotnoguia.lockboxlocal",
+      "package": "com.thiag07.lockboxfork.mobile",
       "versionCode": 7,
       "permissions": [
         "android.permission.USE_BIOMETRIC",
@@ -55,11 +55,7 @@
       "expo-font"
     ],
     "extra": {
-      "router": {},
-      "eas": {
-        "projectId": "abbab3ee-aedc-4355-8500-0db69fe64cb4"
-      }
-    },
-    "owner": "bleriotnoguia"
+      "router": {}
+    }
   }
 }

@@ -102,7 +102,7 @@ export default function AboutScreen() {
           </View>
           <View>
             <Text className="text-xl font-bold text-gray-900 dark:text-white">
-              Lockbox Local
+              Lockbox Fork
             </Text>
             <Text className="text-sm text-gray-500 dark:text-gray-400">
               {t("about.version")} {APP_VERSION}
