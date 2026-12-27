@@ -137,7 +137,7 @@ export function useNotifications(lockboxes: Lockbox[]) {
         content: {
           title: 'Lockbox Local',
           body: `Your lockbox "${lockboxName}" is now unlocked.`,
-          sound: soundEnabled ? 'default' : null,
+          sound: soundEnabled ? 'default' : false,
         },
         trigger: {
           type: Notifications.SchedulableTriggerInputTypes.DATE,
