@@ -5,10 +5,6 @@ import {
   TouchableOpacity,
   ScrollView,
   Switch,
-  Alert,
-  TextInput,
-  Modal,
-  ActivityIndicator,
 } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -22,7 +18,6 @@ import {
   type ThemeMode,
 } from '../src/store';
 import { useTranslation, useLocaleStore, type Locale } from '../src/i18n';
-import { useExportImport } from '../src/hooks';
 
 const BIOMETRIC_ENABLED_KEY = 'lockbox_biometric_enabled';
 
@@ -32,7 +27,6 @@ export default function SettingsScreen() {
   const logout = useAuthStore((s) => s.logout);
   const { theme, setTheme } = useThemeStore();
   const { locale, setLocale } = useLocaleStore();
-  const { exportLockboxes, importLockboxes } = useExportImport();
   const notifSoundEnabled = useNotificationSettingsStore((s) => s.soundEnabled);
   const setNotifSoundEnabled = useNotificationSettingsStore(
     (s) => s.setSoundEnabled
@@ -40,9 +34,6 @@ export default function SettingsScreen() {
 
   const [biometricEnabled, setBiometricEnabled] = useState(false);
   const [biometricAvailable, setBiometricAvailable] = useState(false);
-  const [showImportPassword, setShowImportPassword] = useState(false);
-  const [importSourcePassword, setImportSourcePassword] = useState('');
-  const [isImporting, setIsImporting] = useState(false);
 
   useEffect(() => {
     (async () => {
@@ -68,52 +59,6 @@ export default function SettingsScreen() {
       value ? 'true' : 'false'
     );
     setBiometricEnabled(value);
-  };
-
-  const handleExport = async () => {
-    try {
-      await exportLockboxes();
-      Alert.alert(
-        t('settings.exportWarningTitle'),
-        t('settings.exportWarningBody')
-      );
-    } catch (e) {
-      Alert.alert('Error', String(e));
-    }
-  };
-
-  const handleImport = () => {
-    setShowImportPassword(true);
-  };
-
-  const performImport = async (sourcePassword?: string) => {
-    setShowImportPassword(false);
-    setIsImporting(true);
-    try {
-      const imported = await importLockboxes(sourcePassword || undefined);
-      if (imported.length === 0) {
-        Alert.alert('', t('settings.importNoneNew'));
-      } else {
-        Alert.alert(
-          '',
-          t('settings.importedCount', { count: imported.length })
-        );
-      }
-    } catch (e) {
-      const msg = String(e);
-      if (msg.includes('integrity_failed')) {
-        Alert.alert('', t('settings.importErrorIntegrity'));
-      } else if (msg.includes('decrypt_failed')) {
-        Alert.alert('', t('settings.importErrorPassword'));
-      } else if (msg.includes('Invalid') || msg.includes('JSON')) {
-        Alert.alert('', t('settings.importErrorFormat'));
-      } else {
-        Alert.alert('', t('settings.importErrorGeneric', { detail: msg }));
-      }
-    } finally {
-      setIsImporting(false);
-      setImportSourcePassword('');
-    }
   };
 
   const themes: ThemeMode[] = ['light', 'system', 'dark'];
@@ -245,36 +190,6 @@ export default function SettingsScreen() {
           />
         </View>
 
-        {/* Import/Export */}
-        <Text className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
-          Data
-        </Text>
-        <View className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-2xl p-3.5 mb-3">
-          <Text className="text-xs text-amber-700 dark:text-amber-300 leading-relaxed">
-            ℹ️ {t('settings.importExportNote')}
-          </Text>
-        </View>
-        <View className="bg-white dark:bg-gray-800 rounded-2xl overflow-hidden mb-6">
-          <TouchableOpacity
-            className="p-4 border-b border-gray-100 dark:border-gray-700"
-            onPress={handleExport}
-            activeOpacity={0.7}
-          >
-            <Text className="text-sm text-gray-700 dark:text-gray-300">
-              {t('settings.export')}
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            className="p-4"
-            onPress={handleImport}
-            activeOpacity={0.7}
-          >
-            <Text className="text-sm text-gray-700 dark:text-gray-300">
-              {t('settings.import')}
-            </Text>
-          </TouchableOpacity>
-        </View>
-
         {/* About */}
         <TouchableOpacity
           className="bg-white dark:bg-gray-800 rounded-2xl p-4 mb-6"
@@ -302,73 +217,6 @@ export default function SettingsScreen() {
         </TouchableOpacity>
       </ScrollView>
 
-      {/* Import loading overlay */}
-      <Modal visible={isImporting} animationType="fade" transparent>
-        <View className="flex-1 bg-black/60 items-center justify-center">
-          <View className="bg-white dark:bg-gray-800 rounded-2xl px-6 py-5 items-center">
-            <ActivityIndicator size="large" color="#6366f1" />
-            <Text className="text-sm text-gray-700 dark:text-gray-300 mt-3">
-              {t('settings.importing')}
-            </Text>
-          </View>
-        </View>
-      </Modal>
-
-      {/* Import Password Modal */}
-      <Modal
-        visible={showImportPassword}
-        animationType="fade"
-        transparent
-        onRequestClose={() => setShowImportPassword(false)}
-      >
-        <View className="flex-1 bg-black/60 justify-center px-6">
-          <View className="bg-white dark:bg-gray-800 rounded-3xl p-6">
-            <Text className="text-lg font-bold text-gray-900 dark:text-white mb-2">
-              {t('settings.importPasswordTitle')}
-            </Text>
-            <Text className="text-sm text-gray-500 dark:text-gray-400 mb-4">
-              {t('settings.importPasswordBody')}
-            </Text>
-            <TextInput
-              className="bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl px-4 py-3 text-base text-gray-900 dark:text-white mb-4"
-              placeholder={t('settings.importPasswordPlaceholder')}
-              placeholderTextColor="#9ca3af"
-              value={importSourcePassword}
-              onChangeText={setImportSourcePassword}
-              secureTextEntry
-            />
-            <View className="gap-2">
-              <TouchableOpacity
-                className="bg-primary-600 rounded-xl py-3.5 items-center"
-                onPress={() => performImport(importSourcePassword)}
-                activeOpacity={0.7}
-              >
-                <Text className="text-white font-semibold text-sm">
-                  {t('settings.importPasswordConfirm')}
-                </Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                className="bg-gray-100 dark:bg-gray-700 rounded-xl py-3.5 items-center"
-                onPress={() => performImport()}
-                activeOpacity={0.7}
-              >
-                <Text className="text-gray-700 dark:text-gray-300 font-semibold text-sm">
-                  {t('settings.importPasswordSkip')}
-                </Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                className="py-3 items-center"
-                onPress={() => setShowImportPassword(false)}
-                activeOpacity={0.7}
-              >
-                <Text className="text-gray-500 text-sm">
-                  {t('common.cancel')}
-                </Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        </View>
-      </Modal>
     </View>
   );
 }
